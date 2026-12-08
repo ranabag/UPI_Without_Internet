@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5fb"><meta name="author" content="Rana Bag"><title>Setu Pay · Demo wallet</title>
+<link rel="stylesheet" href="/wallet.css"><script defer src="/wallet.js"></script></head>
+<body><header><div class="bar"><div class="brand"><i class="mark" aria-hidden="true">≋</i>Setu<span>Pay</span></div><span class="demo">Demo wallet</span></div></header>
+<main><div class="greeting"><div><p class="namaste" lang="hi">नमस्ते</p><h1 id="greet">Your wallet</h1></div><label class="switch">Demo account<select id="sender" disabled aria-label="Switch demo account"></select></label></div>
+<div class="layout"><div class="primary">
+<section class="balance"><div class="rings" aria-hidden="true"></div><span>Available demo balance</span><strong id="balance">₹ —</strong><span class="vpa" id="vpa">Loading account…</span></section>
+<section class="box"><h2>Pay a person</h2><p class="sub">Choose a demo contact to send money.</p><div class="contacts" id="contacts"></div></section>
+<details class="how"><summary>How offline payments work</summary><p>Your simulated phone passes an encrypted payment to a nearby phone. When a phone with internet receives it, the server checks the balance and records the result. This website needs internet to run the simulation.</p><a href="/lab">Open the technical simulator ↗</a></details>
+</div><section class="box activity"><div class="section-head"><h2>Recent activity</h2><button type="button" id="refresh" class="linkbtn">Refresh</button></div><div id="history" aria-live="polite"><p class="sub">Loading activity…</p></div></section></div>
+<p class="notice" id="notice" role="status"></p><footer><span>Practice wallet · Shared demo funds</span><span>Rana Bag</span></footer></main>
+<dialog id="sheet" aria-labelledby="title"><div class="sheet-head"><span class="mini">Setu Pay</span><button id="close" class="close" aria-label="Close payment">×</button></div><h2 id="title">Send money</h2><p id="person" class="sub"></p>
+<form id="form"><label for="amount">Enter amount</label><div class="amount-line"><span>₹</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="16" required></div>
+<div class="chips"><button type="button" data-value="50">₹50</button><button type="button" data-value="100">₹100</button><button type="button" data-value="500">₹500</button></div>
+<p id="funds" class="sub"></p><p class="err" id="error" role="alert"></p><button class="action">Review payment</button></form>
+<div id="confirmation" hidden><div class="summary"><span id="summary-label">Amount</span><strong id="total"></strong></div><p id="message" role="status"></p><button class="action" id="confirm"></button><button class="back" id="edit">Edit amount</button></div></dialog></body></html>

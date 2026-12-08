@@ -1,8 +1,8 @@
 # UPI Offline Mesh — Demo
 
-**Website integration and deployment by Rana Bag.** The original Spring Boot simulator is by [perryvegehan](https://github.com/perryvegehan/UPI_Without_Internet). The landing experience uses ThreeUI's Kage component.
+**Website integration and deployment by Rana Bag.** The original Spring Boot simulator is by [perryvegehan](https://github.com/perryvegehan/UPI_Without_Internet). The mobile-first Setu Pay wallet runs on the same simulator.
 
-Run `docker build -t upi-mesh .` and `docker run --rm -p 8080:8080 upi-mesh` for the complete site. Open `/` for Kage or `/demo` for the payment simulator. The dashboard uses fictional accounts and shared, temporary balances. A free Render service can deploy this Dockerfile using the included `render.yaml`.
+Run `docker build -t upi-mesh .` and `docker run --rm -p 8080:8080 upi-mesh` for the complete site. Open `/` or `/demo` for the wallet and `/lab` for manual mesh controls. The dashboard uses fictional accounts and shared, temporary balances. A free Render service can deploy this Dockerfile using the included `render.yaml`.
 
 
 A Spring Boot backend that demonstrates **offline UPI payments routed through a Bluetooth-style mesh network**. You're in a basement with zero connectivity. You send your friend ₹500. Your phone encrypts the payment, broadcasts it to nearby phones, and the packet hops device-to-device until *some* phone walks outside, gets 4G, and silently uploads it to this backend. The backend decrypts, deduplicates, and settles.
@@ -85,7 +85,7 @@ The interesting one is `IdempotencyConcurrencyTest` — it fires three threads d
 
 ## The demo flow (step by step)
 
-The dashboard has four buttons that walk through the full pipeline. The intended sequence:
+The technical dashboard at `/lab` has four buttons that walk through the full pipeline. The intended sequence:
 
 ### Step 1 — Compose a payment
 

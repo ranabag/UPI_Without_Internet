@@ -34,6 +34,10 @@ public class VirtualDevice {
         return heldPackets.values();
     }
 
+    public MeshPacket getPacket(String packetId) {
+        return heldPackets.get(packetId);
+    }
+
     public boolean holds(String packetId) {
         return heldPackets.containsKey(packetId);
     }

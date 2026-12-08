@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     List<Transaction> findTop20ByOrderByIdDesc();
+    java.util.Optional<Transaction> findByPacketHash(String packetHash);
     boolean existsByPacketHash(String packetHash);
 }

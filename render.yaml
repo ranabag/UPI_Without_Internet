@@ -3,7 +3,7 @@ services:
     name: rana-upi-offline-mesh
     runtime: docker
     plan: free
-    healthCheckPath: /experience.html
+    healthCheckPath: /demo
     envVars:
       - key: SPRING_H2_CONSOLE_ENABLED
         value: "false"
