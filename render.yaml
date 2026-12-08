@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rana-upi-offline-mesh
+    name: SetuPay-Wallet
     runtime: docker
     plan: free
     healthCheckPath: /demo
