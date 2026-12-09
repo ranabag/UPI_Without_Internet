@@ -2,9 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SetuPay: a browser walkthrough of an offline payment relay simulator."><title>SetuPay | Offline payment relay walkthrough</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1321;--card:#152338;--text:#f0f5fe;--muted:#bac9db;--mint:#9cf0cf;--edge:#374b64}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203849,var(--bg) 60%);color:var(--text);font:1rem/1.55 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:clamp(1.25rem,5vw,4rem)}header{max-width:42rem;margin-bottom:2rem}h1{font-size:clamp(2.5rem,7vw,4.75rem);line-height:1.05;margin:.55rem 0 1rem}h2{margin:0 0 .65rem;font-size:1.25rem}p{color:var(--muted)}a{color:var(--mint);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--mint);outline-offset:.3em}.eyebrow{color:var(--mint);font-weight:750;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;list-style:none;padding:0}.card{background:var(--card);border:1px solid var(--edge);border-radius:1rem;padding:1.15rem}.card p{margin:0}.badge{display:block;color:var(--mint);font-weight:750;margin-bottom:.5rem}details{margin:1rem 0;border:1px solid var(--edge);border-radius:.75rem;padding:.8rem 1rem}summary{cursor:pointer;font-weight:700}summary:focus-visible{outline:3px solid var(--mint);outline-offset:.2em}footer{margin-top:2rem;border-top:1px solid var(--edge);padding-top:1rem}nav a{display:inline-block;margin:0 1rem .5rem 0}.notice{font-size:.95rem}
-</style></head>
-<body><main><header><div class="eyebrow">Portfolio walkthrough / Offline systems</div><h1>SetuPay</h1><p>How can a payment instruction reach the server when the sender has no internet? This walkthrough follows one simulated instruction from the sender, through a device mesh, to the settlement service.</p><p class="notice"><strong>Simulation only.</strong> This page does not send payments, connect over Bluetooth, run the Java backend, or collect payment information.</p><nav aria-label="Project links"><a href="https://github.com/ranabag/UPI_Without_Internet">View project code</a><a href="#scenarios">Explore failure cases</a></nav></header>
-<section aria-labelledby="flow"><h2 id="flow">Follow the packet</h2><ol class="grid">
+.wallet{margin:0 0 2rem}.wallet h2{margin-top:.4rem}.wallet h3{font-size:1rem;margin:1.1rem 0 .35rem}.wallet p{margin:.45rem 0 .85rem}.balances{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}.balances div{background:#0b1321;border:1px solid var(--edge);border-radius:.7rem;padding:.65rem .8rem}.balances span,.wallet label{display:block;color:var(--muted);font-weight:650}.balances strong{display:block;color:var(--mint);font-size:clamp(1.35rem,6vw,2rem)}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem}.actions input,.actions button{min-height:2.65rem;border-radius:.55rem;font:inherit;padding:.45rem .8rem}.actions input{width:8rem;max-width:100%;background:#0b1321;border:1px solid var(--edge);color:var(--text)}.actions button{border:1px solid var(--mint);background:var(--mint);color:#0b1321;font-weight:750;cursor:pointer}.actions .secondary{background:transparent;color:var(--mint)}.actions :focus-visible{outline:3px solid #fff;outline-offset:3px}.wallet ol{margin:.3rem 0 0;padding-left:1.3rem;color:var(--muted)}#mock-status{min-height:1.55em;margin-top:1rem}.inputs{display:flex;flex-wrap:wrap;gap:.7rem}.inputs label{flex:1;min-width:7rem}.inputs input,.inputs select{display:block;width:100%;min-height:2.6rem;margin-top:.2rem;background:#0b1321;color:var(--text);border:1px solid var(--edge);border-radius:.5rem;padding:.45rem;font:inherit}</style></head>
+<body><main><header><div class="eyebrow">Portfolio walkthrough / Offline systems</div><h1>SetuPay</h1><p>How can a payment instruction reach the server when the sender has no internet? This walkthrough follows one simulated instruction from the sender, through a device mesh, to the settlement service.</p><p class="notice"><strong>Simulation only.</strong> Use only the demo wallets. This page does not send real payments, connect over Bluetooth, run the Java backend, or collect payment information.</p><nav aria-label="Project links"><a href="https://github.com/ranabag/UPI_Without_Internet">View project code</a><a href="#scenarios">Explore failure cases</a><a href="#wallet">Try the demo</a></nav></header><section class="wallet card" aria-labelledby="wallet"><div class="eyebrow">Browser-only simulation</div><h2 id="wallet">Try the SetuPay wallet</h2><p>Choose any two demo wallets. A direct demo transfer updates balances immediately; the technical lab shows what happens when a payment must wait for a relay.</p><div class="balances" id="balances"><div><span>Alice</span><strong id="balance-Alice">₹5,000</strong></div><div><span>Bob</span><strong id="balance-Bob">₹1,000</strong></div><div><span>Carol</span><strong id="balance-Carol">₹2,500</strong></div><div><span>Dave</span><strong id="balance-Dave">₹500</strong></div></div>
+<form id="mock-transfer"><div class="inputs"><label>From<select id="sender"><option value="Alice">Alice</option><option value="Bob">Bob</option><option value="Carol">Carol</option><option value="Dave">Dave</option></select></label><label>To<select id="receiver"><option value="Alice">Alice</option><option value="Bob" selected>Bob</option><option value="Carol">Carol</option><option value="Dave">Dave</option></select></label><label>Amount (₹)<input id="amount" type="number" inputmode="numeric" min="1" max="9000" step="1" value="500" required></label></div><div class="actions"><button type="submit">Simulate transfer</button><button id="mock-reset" type="button" class="secondary">Reset demo</button></div></form>
+<p id="mock-status" role="status" aria-live="polite">Ready for a simulated transfer.</p><h3>Transfer history</h3><ol id="mock-history"><li>No transfers yet.</li></ol><p><a href="#technical-status">Technical Status / Inject Lab</a> · <a href="#flow">How it works</a></p><noscript><p>Enable JavaScript to try the mock wallet.</p></noscript></section>
+<section id="technical-status" class="wallet card" aria-labelledby="technical-title"><div class="eyebrow">Technical lab</div><h2 id="technical-title">Technical Status</h2><p>Use the wallet’s sender, recipient and amount. Inject queues a mock packet; gossip shares it with relay nodes; bridge upload triggers the simulated settlement. No actual Bluetooth, cryptography, backend or payments run here.</p>
+<div class="actions"><button id="inject" type="button">Inject into Mesh</button><button id="gossip" type="button" class="secondary">Run Gossip Round</button><button id="flush" type="button" class="secondary">Bridges Upload</button></div>
+<p id="lab-status" role="status" aria-live="polite">No queued packets.</p><p id="nodes">Sender: 0 · Relay 1: 0 · Relay 2: 0 · Relay 3: 0 · Online bridge: 0</p><h3>Technical log</h3><ol id="lab-log"><li>No events yet.</li></ol></section>
+<section aria-labelledby="flow"><h2 id="flow">How it works: follow the packet</h2><ol class="grid">
 <li class="card"><span class="badge">01 / Encrypt</span><p>The sender packages a mock payment into an encrypted packet before nearby devices can relay it.</p></li>
 <li class="card"><span class="badge">02 / Relay</span><p>Intermediate devices carry copies through a simulated mesh. The packet waits until a bridge reaches the internet.</p></li>
 <li class="card"><span class="badge">03 / Settle</span><p>The Spring Boot service validates the packet and models one ledger update for a valid, unique instruction.</p></li></ol></section>
@@ -12,4 +17,60 @@
 <details><summary>Two bridges deliver the same packet</summary><p>The backend is designed to recognize duplicate delivery. The simulator should show just one settlement for the same instruction.</p></details>
 <details><summary>A packet is changed in transit</summary><p>Validation fails and the simulated ledger is not updated.</p></details>
 <details><summary>An old packet is sent again</summary><p>The backend rejects the replay rather than creating another settlement.</p></details></section>
-<footer><p>This static walkthrough describes the simulator. For the executable Java version, follow the setup instructions in the <a href="https://github.com/ranabag/UPI_Without_Internet#readme">project README</a>.</p><p>Original implementation: <a href="https://github.com/perryvegehan/UPI_Without_Internet">perryvegehan/UPI_Without_Internet</a>.</p></footer></main></body></html>
+<footer><p>This static walkthrough describes the simulator. For the executable Java version, follow the setup instructions in the <a href="https://github.com/ranabag/UPI_Without_Internet#readme">project README</a>.</p><p>Original implementation: <a href="https://github.com/perryvegehan/UPI_Without_Internet">perryvegehan/UPI_Without_Internet</a>.</p></footer></main><script>const seed=Object.freeze({Alice:5000,Bob:1000,Carol:2500,Dave:500});
+function problem(bal, from, to, amount) {
+  if (!Object.hasOwn(bal,from) || !Object.hasOwn(bal,to) || from===to) return "Choose two different wallets.";
+  if (!Number.isSafeInteger(amount) || amount<1) return "Enter a whole rupee amount greater than zero.";
+  if (amount>bal[from]) return "There is not enough demo balance.";
+  return "";
+}
+function settle(s, p) {
+  if (p.status==="settled") return "Duplicate ignored: already settled.";
+  const reason=problem(s.bal,p.from,p.to,p.amount);
+  if(reason){p.status="rejected";return reason;}
+  s.bal[p.from]-=p.amount; s.bal[p.to]+=p.amount; p.status="settled"; return "";
+}
+const start=()=>({bal:{...seed},packets:[],serial:0});
+function queue(s, from, to, amount) {
+  const reason=problem(s.bal,from,to,amount);
+  if(reason)return {error:reason};
+  const p={from,to,amount,id:++s.serial,status:"queued"};s.packets.push(p);return p;
+}
+function share(s){let n=0;for(const p of s.packets)if(p.status==="queued"){p.status="at bridge";n++;}return n;}
+function bridge(s){return s.packets.filter(p=>p.status==="at bridge").map(p=>({p,reason:settle(s,p)}));}
+const by=id=>document.getElementById(id);
+const money=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
+let sim=start();
+const current=()=>[by("sender").value,by("receiver").value,Number(by("amount").value)];
+function addRow(id,line){const list=by(id);if(list.firstElementChild?.dataset.empty==="true")list.replaceChildren();const li=document.createElement("li");li.textContent=line;list.prepend(li);}
+function emptyList(id,label){const li=document.createElement("li");li.textContent=label;li.dataset.empty="true";by(id).replaceChildren(li);}
+function refresh(){
+ for(const [name,bal] of Object.entries(sim.bal))by("balance-"+name).textContent=money.format(bal);
+ const total=sim.packets.filter(p=>p.status==="queued"||p.status==="at bridge").length;
+ const copies=sim.packets.filter(p=>p.status==="at bridge").length;
+ by("nodes").textContent="Sender: "+total+" · Relay 1: "+copies+" · Relay 2: "+copies+" · Relay 3: "+copies+" · Online bridge: "+copies;
+}
+function history(p,type){addRow("mock-history",p.from+" → "+p.to+" · "+money.format(p.amount)+" · "+type);}
+emptyList("mock-history","No transfers yet.");emptyList("lab-log","No events yet.");
+by("mock-transfer").addEventListener("submit",e=>{
+ e.preventDefault();const [from,to,amount]=current();const p={from,to,amount};const reason=settle(sim,p);
+ by("mock-status").textContent=reason||"Simulated transfer complete: "+money.format(amount)+" from "+from+" to "+to+".";
+ if(!reason){history(p,"Direct simulation");refresh();}
+});
+by("inject").addEventListener("click",()=>{
+ const p=queue(sim,...current());by("lab-status").textContent=p.error||"Packet #"+p.id+" queued. Balances have not changed.";
+ if(!p.error){addRow("lab-log","Packet #"+p.id+" injected into sender node.");refresh();}
+});
+by("gossip").addEventListener("click",()=>{
+ const n=share(sim); const note=n?n+" packet(s) reached the relay nodes and online bridge.":"No new packets to broadcast.";
+ by("lab-status").textContent=note;addRow("lab-log",note);refresh();
+});
+by("flush").addEventListener("click",()=>{
+ const sent=bridge(sim);for(const result of sent){const p=result.p;const note=result.reason||"Packet #"+p.id+" settled.";addRow("lab-log",note);if(!result.reason)history(p,"Simulated bridge settlement");}
+ by("lab-status").textContent=sent.length?sent.filter(x=>!x.reason).length+" packet(s) settled; "+sent.filter(x=>x.reason).length+" rejected.":"No pending packets at the online bridge.";
+ refresh();
+});
+by("mock-reset").addEventListener("click",()=>{
+ sim=start();by("mock-transfer").reset();emptyList("mock-history","No transfers yet.");emptyList("lab-log","No events yet.");
+ by("mock-status").textContent="Demo reset. Starting balances restored.";by("lab-status").textContent="No queued packets.";refresh();
+});</script></body></html>
